@@ -79,6 +79,14 @@ class UsersService extends BaseService {
     }
   }
 
+  public function login(array $data): ?array {
+    $this->validateFields($data, ['email' => 'string', 'password' => 'string']);
+    $user = $this->dao->getByEmail(trim($data['email'] ?? ''));
+    if (!$user || strlen($data['password'] ?? '') > 72 ||
+        !password_verify($data['password'] ?? '', $user['password_hash'])) return null;
+    return $this->withoutPasswordHash($user);
+  }
+
   public function findByEmail(string $email): ?array {
     return $this->withoutPasswordHash($this->dao->getByEmail($email));
   }

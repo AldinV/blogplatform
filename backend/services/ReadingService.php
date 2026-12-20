@@ -10,6 +10,7 @@ class ReadingService {
       'fields' => 'key,title,author_name',
       'limit' => 5,
     ]);
+    if (class_exists(ApiMiddleware::class)) ApiMiddleware::log('Open Library search');
     $client = curl_init('https://openlibrary.org/search.json?' . $params);
     curl_setopt_array($client, [
       CURLOPT_RETURNTRANSFER => true,

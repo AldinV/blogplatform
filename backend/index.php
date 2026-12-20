@@ -1,5 +1,7 @@
 <?php
+ini_set('display_errors', '0');
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/middleware/ApiMiddleware.php';
 require __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/routes/api_helpers.php';
 
@@ -10,6 +12,8 @@ Flight::map('error', function (Throwable $error) {
   apiError($error);
   Flight::response()->send();
 });
+
+Flight::before('start', fn() => ApiMiddleware::start());
 
 // CORS
 Flight::before('start', function () {
@@ -38,6 +42,7 @@ Flight::register('commentsService', 'CommentsService');
 Flight::register('readingService', 'ReadingService');
 
 // Routes
+require_once __DIR__ . '/routes/AuthRoutes.php';
 require_once __DIR__ . '/routes/UsersRoutes.php';
 require_once __DIR__ . '/routes/CategoriesRoutes.php';
 require_once __DIR__ . '/routes/TagsRoutes.php';

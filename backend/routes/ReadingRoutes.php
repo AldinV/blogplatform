@@ -21,7 +21,7 @@ use OpenApi\Annotations as OA;
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /related-reading', function () {
+publicRoute('GET /related-reading', function () {
   try {
     $books = Flight::readingService()->search(Flight::request()->query['q'] ?? null);
     if ($books === null) {

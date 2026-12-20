@@ -40,7 +40,7 @@
       if (btn.attrs) Object.entries(btn.attrs).forEach(([k, v]) => b.setAttribute(k, v));
       footer.appendChild(b);
     });
-    const bsModal = new bootstrap.Modal(modal);
+    const bsModal = bootstrap.Modal.getOrCreateInstance(modal);
     bsModal.show();
   }
 

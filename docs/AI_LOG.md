@@ -47,3 +47,27 @@ configuration. These folders are placeholders for later milestones.
    Codex updated the callbacks to accept strings and cast the matched IDs,
    then reran CRUD checks successfully.
 
+
+## Milestone 4
+
+AI tool: OpenAI Codex in VS Code
+
+### Prompts (summarized from the original request)
+
+Prompt 1
+
+> Implement JWT-based authentication and role-based authorization using FlightPHP middleware. Add registration, login, password hashing, request logging and centralized error handling while preserving the existing backend architecture.
+
+Prompt 2
+
+> Connect the existing frontend to the REST API using AJAX, replace all mock data with database records, and implement role-based UI functionality. Enable CRUD operations for all five entities, handle 401 and 403 responses, and integrate the Open Library API into the post details page.
+
+### Mistakes and fixes
+
+1. Mistake: I used Codex to test the API. A missing JWT returned `403 Forbidden` instead of `401 Unauthorized`.
+
+   Fix: I used Codex to change the middleware to throw `AccessDenied` so the shared error handler returns JSON with status `401`.
+
+2. Mistake: I used Codex to test comment submission. Simultaneous AJAX requests left an incomplete entry in `info.log`.
+
+   Fix: I used Codex to add `FILE_APPEND | LOCK_EX` to `file_put_contents()` so only one request writes at a time.

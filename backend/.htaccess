@@ -1,4 +1,5 @@
 RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteRule ^(?:vendor|logs|dao|services|routes|config|middleware)(?:/|$) - [F,NC]
 <FilesMatch "^(?:\.env(?:\..*)?|database\.sql|test_dao\.php|bootstrap\.php|composer\.(?:json|lock))$">
   Require all denied

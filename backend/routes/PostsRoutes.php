@@ -28,7 +28,7 @@ use OpenApi\Annotations as OA;
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /posts', function(){
+publicRoute('GET /posts', function(){
   try {
     $q = Flight::request()->query;
     $limit = isset($q['limit']) ? max(0, (int)$q['limit']) : 50;
@@ -50,7 +50,7 @@ Flight::route('GET /posts', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /posts/@id:[0-9]+', function(string $id){
+publicRoute('GET /posts/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     $post = Flight::postsService()->getById($id);
@@ -62,7 +62,7 @@ Flight::route('GET /posts/@id:[0-9]+', function(string $id){
 });
 
 /**
- * @OA\Post(
+ * @OA\Post( security={{"bearerAuth":{}}},
  *   path="/posts",
  *   tags={"posts"},
  *   summary="Create post",
@@ -79,7 +79,7 @@ Flight::route('GET /posts/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('POST /posts', function(){
+protectedRoute('POST /posts', function(){
   try {
     $data = apiBody();
     Flight::json(Flight::postsService()->create($data), 201);
@@ -89,7 +89,7 @@ Flight::route('POST /posts', function(){
 });
 
 /**
- * @OA\Put(
+ * @OA\Put( security={{"bearerAuth":{}}},
  *   path="/posts/{id}",
  *   tags={"posts"},
  *   summary="Update post",
@@ -106,7 +106,7 @@ Flight::route('POST /posts', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('PUT /posts/@id:[0-9]+', function(string $id){
+protectedRoute('PUT /posts/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     $data = apiBody();
@@ -117,7 +117,7 @@ Flight::route('PUT /posts/@id:[0-9]+', function(string $id){
 });
 
 /**
- * @OA\Delete(
+ * @OA\Delete( security={{"bearerAuth":{}}},
  *   path="/posts/{id}",
  *   tags={"posts"},
  *   summary="Delete post",
@@ -128,7 +128,7 @@ Flight::route('PUT /posts/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('DELETE /posts/@id:[0-9]+', function(string $id){
+protectedRoute('DELETE /posts/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     apiRecord((Flight::postsService()->delete($id)) ? ['deleted' => 1] : null);
@@ -148,7 +148,7 @@ Flight::route('DELETE /posts/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /posts/@id:[0-9]+/tags', function(string $id){
+publicRoute('GET /posts/@id:[0-9]+/tags', function(string $id){
   $id = (int)$id;
   try {
     Flight::json(Flight::postsService()->getTags($id));
@@ -158,7 +158,7 @@ Flight::route('GET /posts/@id:[0-9]+/tags', function(string $id){
 });
 
 /**
- * @OA\Put(
+ * @OA\Put( security={{"bearerAuth":{}}},
  *   path="/posts/{id}/tags",
  *   tags={"posts"},
  *   summary="Replace tags for a post",
@@ -173,7 +173,7 @@ Flight::route('GET /posts/@id:[0-9]+/tags', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('PUT /posts/@id:[0-9]+/tags', function(string $id){
+protectedRoute('PUT /posts/@id:[0-9]+/tags', function(string $id){
   $id = (int)$id;
   try {
     $data = apiBody();
