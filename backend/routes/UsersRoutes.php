@@ -5,7 +5,7 @@ use OpenApi\Annotations as OA;
  */
 
 /**
- * @OA\Get(
+ * @OA\Get( security={{"bearerAuth":{}}},
  *   path="/users",
  *   tags={"users"},
  *   summary="List users",
@@ -26,7 +26,7 @@ use OpenApi\Annotations as OA;
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /users', function(){
+protectedRoute('GET /users', function(){
   try {
     $q = Flight::request()->query;
     $limit = isset($q['limit']) ? max(0, (int)$q['limit']) : 50;
@@ -38,7 +38,7 @@ Flight::route('GET /users', function(){
 });
 
 /**
- * @OA\Get(
+ * @OA\Get( security={{"bearerAuth":{}}},
  *   path="/users/{id}",
  *   tags={"users"},
  *   summary="Get user by id",
@@ -58,7 +58,7 @@ Flight::route('GET /users', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /users/@id:[0-9]+', function(string $id){
+protectedRoute('GET /users/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     $user = Flight::usersService()->getById($id);
@@ -70,7 +70,7 @@ Flight::route('GET /users/@id:[0-9]+', function(string $id){
 });
 
 /**
- * @OA\Get(
+ * @OA\Get( security={{"bearerAuth":{}}},
  *   path="/users/by-email",
  *   tags={"users"},
  *   summary="Find user by email",
@@ -81,7 +81,7 @@ Flight::route('GET /users/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /users/by-email', function(){
+protectedRoute('GET /users/by-email', function(){
   try {
     $email = Flight::request()->query['email'] ?? '';
     if (!is_string($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) { Flight::json(['error' => 'A valid email is required'], 400); return; }
@@ -93,7 +93,7 @@ Flight::route('GET /users/by-email', function(){
 });
 
 /**
- * @OA\Post(
+ * @OA\Post( security={{"bearerAuth":{}}},
  *   path="/users",
  *   tags={"users"},
  *   summary="Create user",
@@ -109,7 +109,7 @@ Flight::route('GET /users/by-email', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('POST /users', function(){
+protectedRoute('POST /users', function(){
   try {
     $data = apiBody();
     Flight::json(Flight::usersService()->create($data), 201);
@@ -119,7 +119,7 @@ Flight::route('POST /users', function(){
 });
 
 /**
- * @OA\Put(
+ * @OA\Put( security={{"bearerAuth":{}}},
  *   path="/users/{id}",
  *   tags={"users"},
  *   summary="Update user",
@@ -136,7 +136,7 @@ Flight::route('POST /users', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('PUT /users/@id:[0-9]+', function(string $id){
+protectedRoute('PUT /users/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     $data = apiBody();
@@ -147,7 +147,7 @@ Flight::route('PUT /users/@id:[0-9]+', function(string $id){
 });
 
 /**
- * @OA\Delete(
+ * @OA\Delete( security={{"bearerAuth":{}}},
  *   path="/users/{id}",
  *   tags={"users"},
  *   summary="Delete user",
@@ -158,7 +158,7 @@ Flight::route('PUT /users/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('DELETE /users/@id:[0-9]+', function(string $id){
+protectedRoute('DELETE /users/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     apiRecord((Flight::usersService()->delete($id)) ? ['deleted' => 1] : null);

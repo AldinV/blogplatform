@@ -23,7 +23,7 @@ use OpenApi\Annotations as OA;
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /categories', function(){
+publicRoute('GET /categories', function(){
   try {
     $q = Flight::request()->query;
     $limit = isset($q['limit']) ? max(0, (int)$q['limit']) : 50;
@@ -45,7 +45,7 @@ Flight::route('GET /categories', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /categories/@id:[0-9]+', function(string $id){
+publicRoute('GET /categories/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     $cat = Flight::categoriesService()->getById($id);
@@ -68,7 +68,7 @@ Flight::route('GET /categories/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /categories/by-name', function(){
+publicRoute('GET /categories/by-name', function(){
   try {
     $name = Flight::request()->query['name'] ?? null;
     if (!is_string($name) || trim($name) === '') { Flight::json(['error' => 'name is required'], 400); return; }
@@ -80,7 +80,7 @@ Flight::route('GET /categories/by-name', function(){
 });
 
 /**
- * @OA\Post(
+ * @OA\Post( security={{"bearerAuth":{}}},
  *   path="/categories",
  *   tags={"categories"},
  *   summary="Create category",
@@ -93,7 +93,7 @@ Flight::route('GET /categories/by-name', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('POST /categories', function(){
+protectedRoute('POST /categories', function(){
   try {
     $data = apiBody();
     Flight::json(Flight::categoriesService()->create($data), 201);
@@ -103,7 +103,7 @@ Flight::route('POST /categories', function(){
 });
 
 /**
- * @OA\Put(
+ * @OA\Put( security={{"bearerAuth":{}}},
  *   path="/categories/{id}",
  *   tags={"categories"},
  *   summary="Update category",
@@ -117,7 +117,7 @@ Flight::route('POST /categories', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('PUT /categories/@id:[0-9]+', function(string $id){
+protectedRoute('PUT /categories/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     $data = apiBody();
@@ -128,7 +128,7 @@ Flight::route('PUT /categories/@id:[0-9]+', function(string $id){
 });
 
 /**
- * @OA\Delete(
+ * @OA\Delete( security={{"bearerAuth":{}}},
  *   path="/categories/{id}",
  *   tags={"categories"},
  *   summary="Delete category",
@@ -139,7 +139,7 @@ Flight::route('PUT /categories/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('DELETE /categories/@id:[0-9]+', function(string $id){
+protectedRoute('DELETE /categories/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     apiRecord((Flight::categoriesService()->delete($id)) ? ['deleted' => 1] : null);

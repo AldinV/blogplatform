@@ -5,7 +5,7 @@ use OpenApi\Annotations as OA;
  */
 
 /**
- * @OA\Get(
+ * @OA\Get( security={{"bearerAuth":{}}},
  *   path="/comments",
  *   tags={"comments"},
  *   summary="List comments",
@@ -27,7 +27,7 @@ use OpenApi\Annotations as OA;
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /comments', function(){
+protectedRoute('GET /comments', function(){
   try {
     $q = Flight::request()->query;
     $limit = isset($q['limit']) ? max(0, (int)$q['limit']) : 50;
@@ -39,7 +39,7 @@ Flight::route('GET /comments', function(){
 });
 
 /**
- * @OA\Get(
+ * @OA\Get( security={{"bearerAuth":{}}},
  *   path="/comments/{id}",
  *   tags={"comments"},
  *   summary="Get comment by id",
@@ -49,7 +49,7 @@ Flight::route('GET /comments', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /comments/@id:[0-9]+', function(string $id){
+protectedRoute('GET /comments/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     $comment = Flight::commentsService()->getById($id);
@@ -61,7 +61,7 @@ Flight::route('GET /comments/@id:[0-9]+', function(string $id){
 });
 
 /**
- * @OA\Post(
+ * @OA\Post( security={{"bearerAuth":{}}},
  *   path="/comments",
  *   tags={"comments"},
  *   summary="Create comment",
@@ -77,9 +77,14 @@ Flight::route('GET /comments/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('POST /comments', function(){
+memberRoute('POST /comments', function(){
   try {
     $data = apiBody();
+    $actor = Flight::get('actor');
+    if ($actor['role'] !== 'admin') {
+      $data['user_id'] = (int)$actor['id'];
+      $data['status'] = 'visible';
+    }
     Flight::json(Flight::commentsService()->create($data), 201);
   } catch (Throwable $e) {
     apiError($e);
@@ -87,7 +92,7 @@ Flight::route('POST /comments', function(){
 });
 
 /**
- * @OA\Put(
+ * @OA\Put( security={{"bearerAuth":{}}},
  *   path="/comments/{id}",
  *   tags={"comments"},
  *   summary="Update comment",
@@ -101,7 +106,7 @@ Flight::route('POST /comments', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('PUT /comments/@id:[0-9]+', function(string $id){
+protectedRoute('PUT /comments/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     $data = apiBody();
@@ -112,7 +117,7 @@ Flight::route('PUT /comments/@id:[0-9]+', function(string $id){
 });
 
 /**
- * @OA\Delete(
+ * @OA\Delete( security={{"bearerAuth":{}}},
  *   path="/comments/{id}",
  *   tags={"comments"},
  *   summary="Delete comment",
@@ -123,7 +128,7 @@ Flight::route('PUT /comments/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('DELETE /comments/@id:[0-9]+', function(string $id){
+protectedRoute('DELETE /comments/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     apiRecord((Flight::commentsService()->delete($id)) ? ['deleted' => 1] : null);
@@ -145,7 +150,7 @@ Flight::route('DELETE /comments/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /posts/@postId:[0-9]+/comments', function(string $postId){
+publicRoute('GET /posts/@postId:[0-9]+/comments', function(string $postId){
   $postId = (int)$postId;
   try {
     $q = Flight::request()->query;
@@ -158,7 +163,7 @@ Flight::route('GET /posts/@postId:[0-9]+/comments', function(string $postId){
 });
 
 /**
- * @OA\Patch(
+ * @OA\Patch( security={{"bearerAuth":{}}},
  *   path="/comments/{id}/status",
  *   tags={"comments"},
  *   summary="Set comment status",
@@ -173,7 +178,7 @@ Flight::route('GET /posts/@postId:[0-9]+/comments', function(string $postId){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('PATCH /comments/@id:[0-9]+/status', function(string $id){
+protectedRoute('PATCH /comments/@id:[0-9]+/status', function(string $id){
   $id = (int)$id;
   try {
     $data = apiBody();

@@ -5,6 +5,7 @@ Milestones delivered:
 - Milestone 1: Fully styled static SPA frontend (tabs, modals, mock data).
 - Milestone 2: MySQL schema and PHP PDO DAO layer with test script.
 - Milestone 3: FlightPHP CRUD API, Swagger, and Open Library related reading.
+- Milestone 4: JWT authentication, role-based access, logging and frontend integration.
 
 ## Tech Stack
 
@@ -12,7 +13,7 @@ Milestones delivered:
 - Styling: Custom CSS theme (glassmorphism, gradients, dark theme)
 - Icons: Bootstrap Icons
 - Fonts: Google Fonts (`Inter`, `Playfair Display`)
-- Data (M1): In-memory mock data (`frontend/js/mockData.js`)
+- Data comes from the FlightPHP API via `frontend/js/api.js`.
 - Backend (M2): PHP 8 + PDO (DAOs), MySQL 8, env-based config
 
 ## Project Structure
@@ -24,6 +25,7 @@ blog-platform/
     .env                         # (not committed, create and copy .env.example)
     bootstrap.php                # loads .env
     database.sql                 # schema for all entities
+    middleware/
     routes/
     services/
     dao/
@@ -41,7 +43,8 @@ blog-platform/
       styles.css
     js/
       utils.js
-      mockData.js
+      api.js
+      admin.js
       modal.js
       navbar.js
       views.js
@@ -52,17 +55,17 @@ blog-platform/
     ERD.png
 ```
 
-## Features (Milestone 1)
+## Features
 
 - **SPA routing** via hash: instant navigation without page reloads.
 - **Home** with hero, featured CTA, and post cards.
 - **Post Detail** with category banner, metadata, tags, and comments list.
-- **Auth pages** (`/login`, `/register`) with styled forms (static, non-functional yet).
-- **Profile** with consistent layout and fields (static, non-functional yet).
+- **Auth pages** (`/login`, `/register`) with automatic sign-in after registration.
+- **Profile** for updating your name, email and password.
 - **Admin Dashboard** (`/dashboard`) with tabs for:
   - Posts, Categories, Tags, Users, Comments
   - Data tables with actions
-  - Reusable modals for CRUD operations (in-memory)
+  - Reusable modals for CRUD operations
 - **Consistent design system**: typography, colors, chips, buttons, glass surfaces, tables, forms.
 
 ## Routes
@@ -81,10 +84,10 @@ Admin is implemented as a tabbed interface under `/dashboard`.
 - **Posts**: create, edit, delete
 - **Categories**: add, rename, delete
 - **Tags**: add, rename, delete
-- **Users**: invite, change role, disable
-- **Comments**: approve, hide, delete
+- **Users**: create, edit details and roles, delete
+- **Comments**: create, edit, approve, hide, delete
 
-All actions open a Bootstrap modal (`frontend/js/modal.js`). Changes are applied to `window.MockData` arrays and the view re-renders via `Router.render()`. This is front-end only; persistence arrives in later milestones.
+Dashboard changes are saved through the API. The active tab refreshes after a successful change.
 
 ## Milestone 2 — Backend (Schema + DAOs)
 
@@ -137,7 +140,7 @@ Run the test script (PowerShell from project root):
 php backend\test_dao.php
 ```
 
-## Milestone 3 ? REST API and Swagger
+## Milestone 3 — REST API and Swagger
 
 The FlightPHP API provides CRUD for users, categories, tags, posts, and comments.
 Post tags are managed through `GET /posts/{id}/tags` and `PUT /posts/{id}/tags`.
@@ -150,7 +153,7 @@ Write requests use JSON. User creation takes a `password` and hashes it on the s
    into a fresh database.
 2. Use PHP 8 with PDO MySQL, mbstring, and cURL enabled in Apache’s PHP configuration.
    Run `composer install` inside
-   `backend` to install FlightPHP and swagger-php.
+   `backend` to install FlightPHP, firebase/php-jwt and swagger-php.
 3. Serve the project with Apache. Place it in `htdocs` or map an Apache Alias to
    the project directory. Enable `mod_rewrite` and allow `.htaccess` overrides
    with `AllowOverride All` for the project directory. Start Apache.
@@ -167,17 +170,61 @@ authors, and links for a given blog topic. The service uses the
 requires no API key for this request. Requests time out after ten seconds.
 Provider failures return a friendly HTTP `503` and are written to
 `backend/logs/error.log`. Give the web server write access to that directory
-or permission to create it under `backend`. The related-reading UI is part
-of the Milestone 4 frontend integration.
+or permission to create it under `backend`. On a post page, search for books using the category or enter another topic.
 
-The seeded admin is `amina@example.com` (`BlogAdmin2026!`). A seeded regular
-user is `marko@example.com` (`BlogDemo2026!`). These are demonstration accounts
-for the sample database. Authentication and protected routes arrive in Milestone 4.
-The Milestone 3 API is intended for local use.
+## Milestone 4 — Authentication and Frontend Integration
 
-## Running Frontend Locally
+The frontend now uses the FlightPHP API to load and save blog data in MySQL.
+Readers can register, comment on posts and manage their profiles. Admins can
+manage all five entities from the dashboard.
 
-Open `frontend/index.html` directly in a browser.
+### Access by role
+
+| Role | Available actions |
+| --- | --- |
+| Visitor | Browse posts, categories, tags and visible comments, search Open Library, register and log in |
+| User | All visitor actions, plus posting comments and editing their own profile |
+| Admin | All user actions, plus creating, editing and deleting posts, categories, tags, users and comments, assigning tags and moderating comments |
+
+### Local setup
+
+1. Complete the database and Apache setup above. If upgrading from Milestone 3,
+   run `composer install` in `backend/` to install the JWT library.
+2. If `JWT_SECRET` is missing or empty in `backend/.env`, generate a secret with
+   `php -r "echo bin2hex(random_bytes(32));"` and use the output as its value.
+   Keep `backend/.env` private.
+3. Make sure Apache can write to `backend/logs/`.
+4. Open the [blog](http://localhost/blogplatform/frontend/index.html) through
+   Apache. Adjust the URL if your project uses a different folder name.
+
+### Demo accounts
+
+These accounts are included in the sample database.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `amina@example.com` | `BlogAdmin2026!` |
+| User | `marko@example.com` | `BlogDemo2026!` |
+
+### Authentication and middleware
+
+New accounts receive the `user` role. After login, the browser stores a
+one-hour JWT in `sessionStorage` and sends it with API requests using the
+`Authorization: Bearer` header. Logout removes the token from the browser.
+
+Middleware verifies the token and checks the current role in the database.
+Role changes take effect on the next request. The frontend redirects to login
+on `401 Unauthorized` and displays an access message on `403 Forbidden`.
+
+To test protected endpoints in Swagger, call `POST /auth/login` and paste
+the returned token into **Authorize**.
+
+### Logging
+
+- `backend/logs/info.log` records the time, method, route, status, user ID and
+  role for each request, plus successful logins, registrations and external API calls.
+- `backend/logs/error.log` records failed logins, denied requests, database
+  errors, unhandled exceptions and Open Library failures.
 
 ## ERD Draft
 

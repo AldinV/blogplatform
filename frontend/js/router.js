@@ -16,7 +16,9 @@
     { path: '/profile', match: (parts) => parts[0] === 'profile' && parts.length === 1, view: 'profile' }
   ];
 
-  function renderRoute() {
+  let revision = 0;
+  async function renderRoute() {
+    const current = ++revision;
     const { parts } = parseHash();
     const route = routes.find(r => r.match(parts));
     const root = qs('#app-root');
@@ -33,7 +35,25 @@
     if (typeof viewFn !== 'function') {
       setHTML(root, window.Views.notFound());
     } else {
-      setHTML(root, viewFn(param));
+      root.textContent = 'Loading...';
+      try {
+        const user = await Api.refresh();
+        if (current !== revision) return;
+        if (!user && ['dashboard', 'profile'].includes(route.view)) {
+          location.hash = '#/login';
+          return;
+        }
+        if (route.view === 'dashboard' && user.role !== 'admin') {
+          root.textContent = 'Administrator access required.';
+          return;
+        }
+        const html = await viewFn(param);
+        if (current !== revision) return;
+        setHTML(root, html);
+      } catch (error) {
+        if (current === revision) root.textContent = error.message;
+        return;
+      }
     }
 
     window.Components.Navbar.setActive(route.path.split('/:')[0] || route.path);

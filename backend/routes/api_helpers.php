@@ -15,6 +15,14 @@ function apiRecord(?array $record): void {
 }
 
 function apiError(Throwable $error): void {
+  if ($error instanceof AccessDenied) {
+    Flight::json(['error' => $error->getMessage()], $error->getCode());
+    return;
+  }
+  if (!$error instanceof InvalidArgumentException && !$error instanceof OutOfBoundsException) {
+    ApiMiddleware::log(get_class($error) . ' code=' . $error->getCode() . ' ' .
+      basename($error->getFile()) . ':' . $error->getLine(), 'error');
+  }
   if ($error instanceof InvalidArgumentException) {
     Flight::json(['error' => $error->getMessage()], 400);
   } elseif ($error instanceof OutOfBoundsException) {
@@ -22,7 +30,6 @@ function apiError(Throwable $error): void {
   } elseif ($error instanceof PDOException && ($error->errorInfo[0] ?? null) === '23000') {
     Flight::json(['error' => 'The change conflicts with existing records'], 400);
   } else {
-    error_log((string)$error);
     Flight::json(['error' => 'An unexpected server error occurred'], 500);
   }
 }

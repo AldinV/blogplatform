@@ -15,13 +15,13 @@
         <div class="collapse navbar-collapse" id="navCollapse">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li class="nav-item"><a class="nav-link" data-link="#/" href="#/">Home</a></li>
-            <li class="nav-item"><a class="nav-link" data-link="#/dashboard" href="#/dashboard">Dashboard</a></li>
+            ${Api.user?.role === 'admin' ? `<li class="nav-item"><a class="nav-link" data-link="#/dashboard" href="#/dashboard">Dashboard</a></li>` : ''}
           </ul>
           <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-            <li class="nav-item"><a class="nav-link" data-link="#/login" href="#/login">Login</a></li>
-            <li class="nav-item"><a class="nav-link" data-link="#/register" href="#/register">Register</a></li>
-            <li class="nav-item"><a class="nav-link" data-link="#/profile" href="#/profile">Profile</a></li>
-            <li class="nav-item"><a class="nav-link" data-link="#/logout" href="javascript:void(0)" onclick="alert('To be implemented')">Logout</a></li>
+            ${!Api.user ? `<li class="nav-item"><a class="nav-link" data-link="#/login" href="#/login">Login</a></li>` : ''}
+            ${!Api.user ? `<li class="nav-item"><a class="nav-link" data-link="#/register" href="#/register">Register</a></li>` : ''}
+            ${Api.user ? `<li class="nav-item"><a class="nav-link" data-link="#/profile" href="#/profile">Profile</a></li>` : ''}
+            ${Api.user ? `<li class="nav-item"><a class="nav-link" data-link="#/logout" href="#/login" onclick="Api.logout()">Logout</a></li>` : ''}
           </ul>
         </div>
       </div>

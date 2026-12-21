@@ -3,10 +3,9 @@
 ## Project and current scope
 
 This is a student blog platform for IT 2001 Web Programming. Current work covers
-Milestones 1?3: a static SPA, MySQL/PDO DAOs, and a FlightPHP API with services,
-Swagger, and an Open Library endpoint. Frontend data is still mocked. Authentication
-and full frontend integration are planned for Milestone 4. See README.md for features
-and setup instructions.
+Milestones 1 through 4. The Bootstrap SPA uses the FlightPHP API for all
+persistent data. JWT authentication and role checks protect the API. See
+README.md for setup, access rules and the Open Library integration.
 
 Implement the milestone or change requested by the user. Do not assume that later
 milestone features are already available or add them without a relevant request.
@@ -37,14 +36,12 @@ milestone features are already available or add them without a relevant request.
 - The five main entity DAOs inherit CRUD operations from BaseDao. PostTagsDao
   manages a composite-key relationship through its dedicated methods; do not use
   inherited methods that assume an id or created_at column on post_tags.
-- When connecting the frontend, use the flow: frontend service -> FlightPHP
-  route -> backend service -> DAO -> MySQL. Backend services own business rules
-  and are the only application layer that calls DAOs. The CLI DAO test is a
-  deliberate direct caller for verification.
-- Keep mock frontend data distinct from persistent MySQL data. Replace mock data
-  with AJAX-backed services when frontend integration is requested.
-- Use reusable middleware for planned JWT checks, role checks, request logging,
-  and error handling. Do not implement these checks independently in every route.
+- Use frontend/js/api.js -> FlightPHP route and middleware -> backend service
+  -> DAO -> MySQL. Only backend services and the CLI DAO test call DAOs.
+- Use publicRoute for public reads, memberRoute for signed-in operations and
+  protectedRoute for administration. Login and registration use Flight directly.
+  Keep role enforcement on the server and reflect permissions in the SPA.
+- Keep request logging in ApiMiddleware and JSON errors in apiError.
 - Keep external API calls in backend services. Apply a timeout and record provider
   failures in the ignored backend/logs/error.log file.
 
@@ -59,7 +56,7 @@ milestone features are already available or add them without a relevant request.
   users; post_tags joins posts and tags. Insert parent records before children.
 - Use PHP password_hash() and password_verify() for passwords. Never store real
   plaintext passwords or expose password hashes through public API responses.
-- Store real credentials and future JWT secrets/API keys in ignored configuration.
+- Store real credentials and JWT secrets/API keys in ignored configuration.
   Commit templates with placeholders only. Do not print or commit local secrets.
 - Sample accounts are demonstration data, not production credentials.
 - The SQL seed uses explicit IDs for a fresh database. Do not reimport it into an

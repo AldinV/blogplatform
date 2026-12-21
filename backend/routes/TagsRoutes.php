@@ -23,7 +23,7 @@ use OpenApi\Annotations as OA;
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /tags', function(){
+publicRoute('GET /tags', function(){
   try {
     $q = Flight::request()->query;
     $limit = isset($q['limit']) ? max(0, (int)$q['limit']) : 50;
@@ -45,7 +45,7 @@ Flight::route('GET /tags', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /tags/@id:[0-9]+', function(string $id){
+publicRoute('GET /tags/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     $tag = Flight::tagsService()->getById($id);
@@ -68,7 +68,7 @@ Flight::route('GET /tags/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('GET /tags/by-name', function(){
+publicRoute('GET /tags/by-name', function(){
   try {
     $name = Flight::request()->query['name'] ?? null;
     if (!is_string($name) || trim($name) === '') { Flight::json(['error' => 'name is required'], 400); return; }
@@ -80,7 +80,7 @@ Flight::route('GET /tags/by-name', function(){
 });
 
 /**
- * @OA\Post(
+ * @OA\Post( security={{"bearerAuth":{}}},
  *   path="/tags",
  *   tags={"tags"},
  *   summary="Create tag",
@@ -93,7 +93,7 @@ Flight::route('GET /tags/by-name', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('POST /tags', function(){
+protectedRoute('POST /tags', function(){
   try {
     $data = apiBody();
     Flight::json(Flight::tagsService()->create($data), 201);
@@ -103,7 +103,7 @@ Flight::route('POST /tags', function(){
 });
 
 /**
- * @OA\Put(
+ * @OA\Put( security={{"bearerAuth":{}}},
  *   path="/tags/{id}",
  *   tags={"tags"},
  *   summary="Update tag",
@@ -117,7 +117,7 @@ Flight::route('POST /tags', function(){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('PUT /tags/@id:[0-9]+', function(string $id){
+protectedRoute('PUT /tags/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     $data = apiBody();
@@ -128,7 +128,7 @@ Flight::route('PUT /tags/@id:[0-9]+', function(string $id){
 });
 
 /**
- * @OA\Delete(
+ * @OA\Delete( security={{"bearerAuth":{}}},
  *   path="/tags/{id}",
  *   tags={"tags"},
  *   summary="Delete tag",
@@ -139,7 +139,7 @@ Flight::route('PUT /tags/@id:[0-9]+', function(string $id){
  *   @OA\Response(response=500, description="Unexpected server error")
  * )
  */
-Flight::route('DELETE /tags/@id:[0-9]+', function(string $id){
+protectedRoute('DELETE /tags/@id:[0-9]+', function(string $id){
   $id = (int)$id;
   try {
     apiRecord((Flight::tagsService()->delete($id)) ? ['deleted' => 1] : null);

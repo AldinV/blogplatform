@@ -32,7 +32,7 @@ class CommentsDao extends BaseDao {
     $base = "SELECT c.*, u.name AS user_name
              FROM `{$this->table}` c
              LEFT JOIN users u ON u.id = c.user_id
-             WHERE c.post_id = :postId";
+             WHERE c.post_id = :postId AND c.status = 'visible'";
     return $this->paginate($base, [':postId' => $postId], $limit, $offset, $orderBy);
   }
 
