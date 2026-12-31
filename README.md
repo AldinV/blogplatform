@@ -88,6 +88,8 @@ Admin is implemented as a tabbed interface under `/dashboard`.
 - **Comments**: create, edit, approve, hide, delete
 
 Dashboard changes are saved through the API. The active tab refreshes after a successful change.
+Profile and dashboard saves show a brief on-screen confirmation. Form errors appear as on-screen messages.
+Dashboard deletion uses an in-app dialog with Cancel and Delete buttons.
 
 ## Milestone 2 — Backend (Schema + DAOs)
 

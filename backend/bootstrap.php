@@ -15,8 +15,12 @@ function loadEnv(string $path): void {
     if ((str_starts_with($val, '"') && str_ends_with($val, '"')) || (str_starts_with($val, "'") && str_ends_with($val, "'"))) {
       $val = substr($val, 1, -1);
     }
-    putenv($key . '=' . $val);
+    $_ENV[$key] = $val;
   }
 }
 
 loadEnv(__DIR__ . DIRECTORY_SEPARATOR . '.env');
+
+function configValue(string $key): string|false {
+  return $_ENV[$key] ?? getenv($key);
+}

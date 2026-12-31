@@ -226,6 +226,25 @@ input:-webkit-autofill{
   border-radius:var(--radius);
 }
 .modal-header,.modal-footer{ border-color:var(--brand-border) }
+.app-notice{
+  position:fixed;
+  right:1rem;
+  bottom:1rem;
+  z-index:1090;
+  max-width:min(26rem,calc(100% - 2rem));
+  pointer-events:none;
+}
+.app-notice:not(:empty){
+  padding:.75rem 1rem;
+  background:#111c30;
+  color:#f1f5f9;
+  border:1px solid var(--brand-border);
+  border-left:3px solid #4adeb7;
+  border-radius:var(--radius-sm);
+  box-shadow:0 6px 24px rgba(0,0,0,.3);
+  animation:fadeIn 160ms ease-out;
+}
+.app-notice[data-kind="error"]{ border-left-color:#fb7185 }
 .modal-title{ color:var(--brand-text) }
 .btn-close{ filter: invert(1) grayscale(1); opacity:.8 }
 .btn-close:hover{ opacity:1 }

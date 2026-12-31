@@ -88,24 +88,39 @@
           await Api.request(path, id ? 'PUT' : 'POST', data);
           bootstrap.Modal.getInstance(document.getElementById('app-modal')).hide();
           await reload(entity);
-        } catch (error) { alert(error.message); }
+          Utils.notify(id ? 'Changes saved.' : 'Record created.');
+        } catch (error) { Utils.notify(error.message, 'error'); }
       };
-    } catch (error) { alert(error.message); }
+    } catch (error) { Utils.notify(error.message, 'error'); }
   }
 
-  async function remove(entity, id) {
-    if (!confirm('Delete this record and any dependent data?')) return;
-    try {
-      await Api.request(entity + '/' + id, 'DELETE');
-      await reload(entity);
-    } catch (error) { alert(error.message); }
+  function remove(entity, id) {
+    const type = entity === 'categories' ? 'category' : entity.slice(0, -1);
+    let submitted = false;
+    Modal.open({
+      title: 'Delete ' + type + ' #' + id + '?',
+      body: 'Deleting this record may also delete related data.',
+      buttons: [
+        { label: 'Cancel', class: 'btn btn-secondary', attrs: { 'data-bs-dismiss': 'modal' } },
+        { label: 'Delete', class: 'btn btn-danger', attrs: { 'data-bs-dismiss': 'modal' }, onClick: async () => {
+          if (submitted) return;
+          submitted = true;
+          try {
+            await Api.request(entity + '/' + id, 'DELETE');
+            await reload(entity);
+            Utils.notify('Record deleted.');
+          } catch (error) { Utils.notify(error.message, 'error'); }
+        } }
+      ]
+    });
   }
 
   async function moderate(id, status) {
     try {
       await Api.request('comments/' + id + '/status', 'PATCH', { status });
       await reload('comments');
-    } catch (error) { alert(error.message); }
+      Utils.notify(status === 'visible' ? 'Comment approved.' : 'Comment hidden.');
+    } catch (error) { Utils.notify(error.message, 'error'); }
   }
 
   window.Admin = { load, edit, remove, moderate };

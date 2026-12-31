@@ -30,7 +30,7 @@ class ApiMiddleware {
   }
 
   public static function key(): string {
-    $key = getenv('JWT_SECRET');
+    $key = configValue('JWT_SECRET');
     if (!$key || strlen($key) < 32) throw new RuntimeException('JWT configuration missing');
     return $key;
   }

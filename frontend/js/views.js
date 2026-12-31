@@ -411,7 +411,7 @@
         if (value('pPassword')) data.password = value('pPassword');
         await Api.request('auth/me', 'PUT', data);
         await Router.render();
-        alert('Profile saved.');
+        Utils.notify('Profile saved.');
         return;
       }
       const prefix = action === 'login' ? 'login' : 'reg';
@@ -421,7 +421,7 @@
         await Api.request('auth/register', 'POST', { name: value('regName'), email, password });
       }
       await Api.login(email, password);
-    } catch (error) { alert(error.message); }
+    } catch (error) { Utils.notify(error.message, 'error'); }
   }
 
   async function comment(post_id) {
@@ -429,7 +429,7 @@
       const content = document.getElementById('commentText').value;
       await Api.request('comments', 'POST', { post_id, user_id: Number(Api.user.id), content });
       await Router.render();
-    } catch (error) { alert(error.message); }
+    } catch (error) { Utils.notify(error.message, 'error'); }
   }
 
   async function reading(event) {

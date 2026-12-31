@@ -17,12 +17,12 @@ class BaseDao {
   }
 
   private function initConnection(): void {
-    $host = getenv('DB_HOST') ?: '127.0.0.1';
-    $port = getenv('DB_PORT') ?: '3306';
-    $db   = getenv('DB_NAME') ?: 'blog_platform';
-    $user = getenv('DB_USER') ?: 'root';
-    $pass = getenv('DB_PASS') ?: '';
-    $charset = getenv('DB_CHARSET') ?: 'utf8mb4';
+    $host = configValue('DB_HOST') ?: '127.0.0.1';
+    $port = configValue('DB_PORT') ?: '3306';
+    $db   = configValue('DB_NAME') ?: 'blog_platform';
+    $user = configValue('DB_USER') ?: 'root';
+    $pass = configValue('DB_PASS') ?: '';
+    $charset = configValue('DB_CHARSET') ?: 'utf8mb4';
 
     $dsn = "mysql:host={$host};port={$port};dbname={$db};charset={$charset}";
     $options = [

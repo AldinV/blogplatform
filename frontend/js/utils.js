@@ -4,6 +4,15 @@ window.Utils = (function () {
   function setHTML(el, html) { el.innerHTML = html; }
   function navigate(path) { location.hash = path; }
 
+  let noticeTimer;
+  function notify(message, kind = 'success') {
+    const notice = document.getElementById('app-notice');
+    clearTimeout(noticeTimer);
+    notice.dataset.kind = kind;
+    notice.textContent = message;
+    noticeTimer = setTimeout(() => { notice.textContent = ''; }, kind === 'error' ? 9000 : 3500);
+  }
+
   function formatDate(iso) {
     try {
       const d = new Date(iso);
@@ -23,5 +32,5 @@ window.Utils = (function () {
       .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   }
 
-  return { qs, qsa, setHTML, navigate, formatDate, slugify };
+  return { qs, qsa, setHTML, navigate, formatDate, slugify, notify };
 })();
